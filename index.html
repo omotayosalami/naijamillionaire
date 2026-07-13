@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Naija Millionaire</title>
+<style>
+  * { box-sizing: border-box; }
+  html {
+    height: 100%;
+    background: #0a0620;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(ellipse at top, #1b1240 0%, #0a0620 70%);
+    color: #f2ecff;
+    min-height: 100%;
+    min-height: 100dvh;
+    padding: 24px 16px 60px;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h1.title {
+    text-align: center;
+    font-size: 34px;
+    letter-spacing: 1px;
+    margin: 6px 0 2px;
+    color: #ffd447;
+    text-shadow: 0 0 18px rgba(255,212,71,0.55);
+  }
+  .subtitle {
+    text-align: center;
+    color: #b9a9e8;
+    font-size: 13px;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 20px;
+  }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; }
+    .ladder { order: -1; }
+  }
+  .panel {
+    background: linear-gradient(180deg, #241858, #150c38);
+    border: 1px solid #4a3792;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .cat-tag {
+    display: inline-block;
+    background: #ffd447;
+    color: #2a1b00;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+  .question {
+    font-size: 19px;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    min-height: 56px;
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 500px) { .options { grid-template-columns: 1fr; } }
+  .opt {
+    background: #2f2170;
+    border: 1px solid #6650c4;
+    color: #f2ecff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .opt:hover:not(:disabled) { background: #4433a0; }
+  .opt:disabled { cursor: default; opacity: 0.55; }
+  .opt.correct { background: #1d7a3c !important; border-color: #33c463; opacity: 1 !important; }
+  .opt.wrong { background: #7a1d24 !important; border-color: #c43333; opacity: 1 !important; }
+  .opt-letter {
+    display: inline-block;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: #ffd447;
+    color: #2a1b00;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 20px;
+    margin-right: 8px;
+  }
+  .lifelines { display: flex; gap: 10px; margin: 18px 0 4px; }
+  .life-btn {
+    flex: 1;
+    background: #150c38;
+    border: 1px solid #6650c4;
+    color: #f2ecff;
+    border-radius: 10px;
+    padding: 10px 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .life-btn:disabled { opacity: 0.3; cursor: default; text-decoration: line-through; }
+  .life-btn:hover:not(:disabled) { background: #2f2170; }
+  .controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+  }
+  .walk-btn {
+    background: transparent;
+    border: 1px solid #ffd447;
+    color: #ffd447;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .walk-btn:hover { background: rgba(255,212,71,0.12); }
+  .current-prize { font-size: 14px; color: #b9a9e8; }
+  .current-prize b { color: #ffd447; }
+  .hint-box {
+    margin-top: 12px;
+    background: #150c38;
+    border: 1px dashed #6650c4;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #d8cef7;
+  }
+  .audience-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    height: 90px;
+    margin-top: 10px;
+  }
+  .abar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .abar { width: 100%; background: #ffd447; border-radius: 4px 4px 0 0; }
+  .abar-label { font-size: 11px; margin-top: 4px; color: #b9a9e8; }
+  .ladder { padding: 14px 10px; }
+  .ladder-title { text-align: center; font-size: 12px; color: #b9a9e8; margin-bottom: 8px; letter-spacing: 1px; }
+  .rung {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  .rung.safe { color: #ffd447; font-weight: 700; }
+  .rung.active { background: #ffd447; color: #2a1b00; font-weight: 700; }
+  .rung.done { color: #7a6cc4; }
+  .start-screen, .end-screen { text-align: center; padding: 40px 20px; }
+  .start-screen p, .end-screen p { color: #d8cef7; font-size: 15px; line-height: 1.6; max-width: 560px; margin: 10px auto 24px; }
+  .big-btn {
+    background: linear-gradient(180deg, #ffe98a, #ffd447);
+    color: #2a1b00;
+    border: none;
+    padding: 14px 34px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(255,212,71,0.3);
+  }
+  .big-btn:hover { transform: translateY(-1px); }
+  .win-amount { font-size: 40px; color: #ffd447; font-weight: 700; margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="title">Naija Millionaire</h1>
+  <div class="subtitle">Nigeria &middot; Science &middot; World Affairs &middot; Awards &middot; Sport &middot; Bible</div>
+
+  <div id="startScreen" class="panel start-screen">
+    <p>15 questions stand between you and &#8358;1,000,000. Every level gets harder — and the categories jump around,
+    just like the real thing. Two safe havens along the way will lock in your winnings. Use your three lifelines wisely.</p>
+    <button class="big-btn" onclick="startGame()">Play</button>
+  </div>
+
+  <div id="gameScreen" style="display:none;">
+    <div class="layout">
+      <div class="panel">
+        <div class="cat-tag" id="catTag">CATEGORY</div>
+        <div class="question" id="questionText">Loading question...</div>
+        <div class="options" id="optionsBox"></div>
+        <div class="hint-box" id="hintBox" style="display:none;"></div>
+        <div class="lifelines">
+          <button class="life-btn" id="btn5050" onclick="useFiftyFifty()">50 / 50</button>
+          <button class="life-btn" id="btnAudience" onclick="useAudience()">Ask Audience</button>
+          <button class="life-btn" id="btnPhone" onclick="usePhone()">Phone a Friend</button>
+        </div>
+        <div class="controls-row">
+          <div class="current-prize">Guaranteed: <b id="guaranteedAmt">&#8358;0</b></div>
+          <button class="walk-btn" onclick="walkAway()">Walk Away</button>
+        </div>
+      </div>
+      <div class="panel ladder" id="ladderBox">
+        <div class="ladder-title">PRIZE LADDER</div>
+        <div id="ladderList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="endScreen" class="panel end-screen" style="display:none;">
+    <div id="endTitle" style="font-size:22px;color:#ffd447;"></div>
+    <div class="win-amount" id="endAmount"></div>
+    <p id="endMsg"></p>
+    <button class="big-btn" onclick="location.reload()">Play Again</button>
+  </div>
+</div>
+
+<script>
+const LADDER = [
+  1000, 2000, 3000, 5000, 10000,
+  20000, 40000, 80000, 150000, 300000,
+  500000, 650000, 800000, 900000, 1000000
+];
+const SAFE_HAVENS = [4, 9]; // indices (0-based) that are guaranteed once passed
+
+const BANK = {
+  easy: [
+    { "cat": "NIGERIA", "q": "Who is the current President of Nigeria (as of 2026)?", "opts": ["Muhammadu Buhari", "Bola Ahmed Tinubu", "Goodluck Jonathan", "Atiku Abubakar"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What gas do humans need to breathe to survive?", "opts": ["Nitrogen", "Oxygen", "Carbon dioxide", "Helium"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which three countries are co-hosting the 2026 FIFA World Cup?", "opts": ["USA, Mexico, Canada", "Brazil, Argentina, Chile", "Germany, France, Spain", "Qatar, UAE, Saudi Arabia"], "a": 0 },
+    { "cat": "SPORT", "q": "How many players does a football (soccer) team have on the pitch at once?", "opts": ["9", "10", "11", "12"], "a": 2 },
+    { "cat": "BIBLE", "q": "Who built the ark according to the Bible?", "opts": ["Moses", "Noah", "Abraham", "David"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Ballon d'Or is awarded in which sport?", "opts": ["Basketball", "Football", "Tennis", "Cricket"], "a": 1 },
+    { "cat": "NIGERIA", "q": "What is the official language of Nigeria?", "opts": ["French", "Swahili", "English", "Arabic"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for water?", "opts": ["O2", "H2O", "CO2", "NaCl"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "What is the largest continent by land area?", "opts": ["Africa", "Asia", "Europe", "North America"], "a": 1 },
+    { "cat": "SPORT", "q": "In which sport would you perform a slam dunk?", "opts": ["Basketball", "Volleyball", "Tennis", "Hockey"], "a": 0 },
+    { "cat": "BIBLE", "q": "How many disciples did Jesus have?", "opts": ["10", "11", "12", "13"], "a": 2 },
+    { "cat": "NIGERIA", "q": "Which river is the longest in Nigeria?", "opts": ["River Niger", "River Benue", "Ogun River", "Cross River"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the boiling point of water in Celsius?", "opts": ["50°C", "75°C", "100°C", "125°C"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the largest population in the world?", "opts": ["India", "China", "USA", "Indonesia"], "a": 0 },
+    { "cat": "SPORT", "q": "What colour is a tennis ball?", "opts": ["White", "Yellow", "Green", "Orange"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the first man created in the Bible?", "opts": ["Adam", "Eve", "Cain", "Abel"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Grammy Awards are given for achievements in which field?", "opts": ["Film", "Music", "Television", "Theatre"], "a": 1 },
+    { "cat": "NIGERIA", "q": "What is the largest city in Nigeria by population?", "opts": ["Abuja", "Lagos", "Kano", "Ibadan"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What planet is known as the Red Planet?", "opts": ["Venus", "Mars", "Jupiter", "Saturn"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which ocean is the largest?", "opts": ["Atlantic", "Indian", "Arctic", "Pacific"], "a": 3 },
+    { "cat": "SPORT", "q": "How many points is a touchdown worth in American football?", "opts": ["3", "5", "6", "7"], "a": 2 },
+    { "cat": "BIBLE", "q": "What did God create on the first day?", "opts": ["Light", "Sky", "Land", "Animals"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Nigeria is located on which continent?", "opts": ["Asia", "Europe", "Africa", "South America"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the hardest natural substance?", "opts": ["Gold", "Iron", "Diamond", "Platinum"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is known as the Land of the Rising Sun?", "opts": ["China", "Korea", "Japan", "Thailand"], "a": 2 },
+    { "cat": "SPORT", "q": "Which sport uses a shuttlecock?", "opts": ["Tennis", "Badminton", "Squash", "Table Tennis"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the mother of Jesus?", "opts": ["Mary", "Martha", "Elizabeth", "Anna"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Emmy Awards are presented for excellence in what industry?", "opts": ["Film", "Music", "Television", "Radio"], "a": 2 },
+    { "cat": "NIGERIA", "q": "What is the nickname of the Nigerian national football team?", "opts": ["Super Eagles", "Black Stars", "Indomitable Lions", "Elephants"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the fastest land animal?", "opts": ["Lion", "Cheetah", "Horse", "Leopard"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "What is the capital of Australia?", "opts": ["Sydney", "Melbourne", "Canberra", "Perth"], "a": 2 },
+    { "cat": "SPORT", "q": "In cricket, how many players are on a team?", "opts": ["9", "10", "11", "12"], "a": 2 },
+    { "cat": "BIBLE", "q": "Which book of the Bible contains the Ten Commandments?", "opts": ["Genesis", "Exodus", "Leviticus", "Deuteronomy"], "a": 1 },
+    { "cat": "NIGERIA", "q": "What is the colour of the Nigerian flag?", "opts": ["Red, White, Blue", "Green, White, Green", "Black, Red, Yellow", "Blue, Yellow, Red"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What organ pumps blood throughout the body?", "opts": ["Liver", "Lungs", "Heart", "Kidney"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the newest in the world (as of 2026)?", "opts": ["South Sudan", "East Timor", "Palestine", "Scotland"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport do players use a 'driver'?", "opts": ["Tennis", "Golf", "Baseball", "Hockey"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the longest book in the Bible?", "opts": ["Genesis", "Psalms", "Isaiah", "Matthew"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Tony Awards celebrate achievements in which art form?", "opts": ["Film", "Music", "Television", "Theatre"], "a": 3 },
+    { "cat": "NIGERIA", "q": "Which state in Nigeria is known as the 'Coal City'?", "opts": ["Enugu", "Kaduna", "Benue", "Plateau"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for gold?", "opts": ["Go", "Gd", "Au", "Ag"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Who was the first President of the United States?", "opts": ["Thomas Jefferson", "George Washington", "Abraham Lincoln", "John Adams"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the maximum score in a single frame of snooker?", "opts": ["147", "155", "140", "150"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who betrayed Jesus?", "opts": ["Peter", "Judas", "Thomas", "James"], "a": 1 },
+    { "cat": "NIGERIA", "q": "What is Nigeria's national animal?", "opts": ["Lion", "Eagle", "Elephant", "Crane"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the largest organ in the human body?", "opts": ["Liver", "Skin", "Heart", "Brain"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The European Union has its headquarters in which city?", "opts": ["London", "Paris", "Brussels", "Berlin"], "a": 2 },
+    { "cat": "SPORT", "q": "Which country has won the most FIFA World Cup titles?", "opts": ["Brazil", "Germany", "Italy", "Argentina"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which apostle was a tax collector?", "opts": ["Peter", "John", "Matthew", "Andrew"], "a": 2 },
+    { "cat": "AWARDS", "q": "The Pulitzer Prize is awarded in which field?", "opts": ["Science", "Literature", "Music", "Sports"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian musician is known as the 'King of Afrobeat'?", "opts": ["Wizkid", "Davido", "Fela Kuti", "Burnaboy"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the smallest unit of life?", "opts": ["Atom", "Cell", "Molecule", "Tissue"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country gave the Statue of Liberty to the USA?", "opts": ["England", "Spain", "France", "Germany"], "a": 2 },
+    { "cat": "SPORT", "q": "What is the name of the trophy awarded in the FIFA World Cup?", "opts": ["World Cup Trophy", "FIFA Cup", "Jules Rimet Trophy", "Golden Cup"], "a": 0 },
+    { "cat": "BIBLE", "q": "How many days did God take to create the world?", "opts": ["5", "6", "7", "8"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is the capital of Oyo State?", "opts": ["Ibadan", "Ogbomoso", "Oyo", "Iseyin"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for salt (sodium chloride)?", "opts": ["NaCl", "KCl", "CaCl", "MgCl"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the longest coastline in the world?", "opts": ["USA", "Australia", "Canada", "Russia"], "a": 2 },
+    { "cat": "SPORT", "q": "In which sport would you find a 'puck'?", "opts": ["Field Hockey", "Ice Hockey", "Roller Hockey", "Street Hockey"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who wrote the book of Revelation?", "opts": ["Peter", "Paul", "John", "James"], "a": 2 },
+    { "cat": "AWARDS", "q": "The Nobel Prize is awarded in how many categories?", "opts": ["4", "5", "6", "7"], "a": 2 },
+    { "cat": "NIGERIA", "q": "What is the predominant religion in Northern Nigeria?", "opts": ["Christianity", "Islam", "Traditional", "Hindu"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the process by which plants make food?", "opts": ["Respiration", "Photosynthesis", "Digestion", "Fermentation"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The United Nations was founded in what year?", "opts": ["1942", "1945", "1948", "1950"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the national sport of Japan?", "opts": ["Baseball", "Sumo", "Judo", "Karate"], "a": 1 },
+    { "cat": "BIBLE", "q": "Which book tells the story of the Exodus from Egypt?", "opts": ["Genesis", "Exodus", "Numbers", "Deuteronomy"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which of these is a popular Nigerian dish?", "opts": ["Jollof Rice", "Sushi", "Paella", "Pizza"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the freezing point of water in Fahrenheit?", "opts": ["0°F", "32°F", "100°F", "212°F"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest by area?", "opts": ["China", "USA", "Russia", "Canada"], "a": 2 },
+    { "cat": "SPORT", "q": "In tennis, what is a score of zero called?", "opts": ["Nil", "Love", "Zero", "Duck"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the first king of Israel?", "opts": ["David", "Solomon", "Saul", "Samuel"], "a": 2 },
+    { "cat": "AWARDS", "q": "Which award is given for excellence in journalism and literature?", "opts": ["Pulitzer", "Nobel", "Tony", "Emmy"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which river forms the border between Nigeria and Niger?", "opts": ["Niger", "Benue", "Rima", "Sokoto"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the most abundant gas in Earth's atmosphere?", "opts": ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The Great Wall of China was built primarily to protect against which group?", "opts": ["Mongols", "Japanese", "Indians", "Persians"], "a": 0 },
+    { "cat": "SPORT", "q": "How many players are on a basketball team on the court?", "opts": ["4", "5", "6", "7"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the last book of the Bible?", "opts": ["Jude", "Revelation", "Malachi", "Chronicles"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for its cocoa production?", "opts": ["Oyo", "Ondo", "Lagos", "Kano"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the speed of light approximately?", "opts": ["300,000 km/s", "150,000 km/s", "500,000 km/s", "100,000 km/s"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the most populous in Africa?", "opts": ["Nigeria", "Ethiopia", "Egypt", "DRC"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport do you use a 'baton'?", "opts": ["Relay Race", "Fencing", "Javelin", "Cricket"], "a": 0 },
+    { "cat": "BIBLE", "q": "How many books are in the Old Testament?", "opts": ["27", "39", "46", "66"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Golden Globe Awards are presented by which organization?", "opts": ["AMPAS", "HFPA", "BAFTA", "SAG"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian writer won the Nobel Prize in Literature?", "opts": ["Chinua Achebe", "Wole Soyinka", "Ben Okri", "Chimamanda Adichie"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for carbon dioxide?", "opts": ["CO", "CO2", "C2O", "C2O2"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The Suez Canal connects which two seas?", "opts": ["Red Sea and Mediterranean", "Black Sea and Caspian", "North Sea and Baltic", "Persian Gulf and Arabian"], "a": 0 },
+    { "cat": "SPORT", "q": "What is the highest score in a single dart throw?", "opts": ["60", "50", "40", "100"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the first martyr in the Bible?", "opts": ["Stephen", "James", "John", "Peter"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which of these is a major ethnic group in Nigeria?", "opts": ["Hausa", "Yoruba", "Igbo", "All of the above"], "a": 3 },
+    { "cat": "SCIENCE", "q": "What type of energy does a moving object have?", "opts": ["Potential", "Kinetic", "Thermal", "Chemical"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "What is the capital of Egypt?", "opts": ["Alexandria", "Cairo", "Luxor", "Giza"], "a": 1 },
+    { "cat": "SPORT", "q": "In boxing, what is the maximum weight for a heavyweight division?", "opts": ["No limit", "200 lbs", "250 lbs", "220 lbs"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which psalm is the longest?", "opts": ["Psalm 23", "Psalm 119", "Psalm 91", "Psalm 51"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Laurence Olivier Awards are for which art form?", "opts": ["Film", "Music", "Theatre", "Dance"], "a": 2 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Osun-Osogbo festival?", "opts": ["Osun", "Ogun", "Oyo", "Ekiti"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the atomic number of oxygen?", "opts": ["6", "8", "10", "12"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is divided into prefectures?", "opts": ["China", "Japan", "India", "South Korea"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the distance of a marathon race?", "opts": ["26.2 miles", "26 miles", "27 miles", "25.2 miles"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who interpreted Pharaoh's dream?", "opts": ["Moses", "Joseph", "Daniel", "David"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Nigeria's National Anthem was composed by who?", "opts": ["Benin Odiase", "Nnamdi Azikiwe", "Pa Ogunyemi", "Obafemi Awolowo"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the name of the galaxy we live in?", "opts": ["Andromeda", "Milky Way", "Sombrero", "Whirlpool"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The G7 is a group of how many countries?", "opts": ["5", "6", "7", "8"], "a": 2 },
+    { "cat": "SPORT", "q": "Which sport is known as 'the beautiful game'?", "opts": ["Basketball", "Cricket", "Soccer", "Rugby"], "a": 2 },
+    { "cat": "BIBLE", "q": "Which book contains the story of Ruth?", "opts": ["Judges", "Ruth", "Esther", "Chronicles"], "a": 1 },
+    { "cat": "AWARDS", "q": "The BAFTA awards are based in which country?", "opts": ["USA", "UK", "France", "Canada"], "a": 1 }
+  ],
+  medium: [
+    { "cat": "NIGERIA", "q": "What is the name of the Nigerian senate president as of 2026?", "opts": ["Ahmed Lawan", "Godswill Akpabio", "Bukola Saraki", "David Mark"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the powerhouse of the cell?", "opts": ["Nucleus", "Ribosome", "Mitochondria", "Golgi"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the most natural lakes?", "opts": ["USA", "Canada", "Russia", "Finland"], "a": 1 },
+    { "cat": "SPORT", "q": "In which sport do you 'spike' the ball?", "opts": ["Volleyball", "Basketball", "Tennis", "Baseball"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which king is famous for his wisdom?", "opts": ["Solomon", "David", "Saul", "Josiah"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which airport is the busiest in Nigeria?", "opts": ["Nnamdi Azikiwe", "Murtala Muhammed", "Port Harcourt", "Kano"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for silver?", "opts": ["Ag", "Au", "Fe", "Si"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "What is the name of the 2026 FIFA World Cup mascot?", "opts": ["Zabivaka", "Fuleco", "Gaucho", "Azteca"], "a": 3 },
+    { "cat": "SPORT", "q": "How many medals are awarded in a standard boxing match in the Olympics?", "opts": ["1", "2", "3", "4"], "a": 2 },
+    { "cat": "BIBLE", "q": "Who wrote the majority of the Psalms?", "opts": ["David", "Solomon", "Moses", "Asaph"], "a": 0 },
+    { "cat": "AWARDS", "q": "The César Awards are France's equivalent to which awards?", "opts": ["Oscar", "Emmy", "Tony", "Grammy"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is the largest by area?", "opts": ["Niger", "Borno", "Taraba", "Kaduna"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the smallest planet in our solar system?", "opts": ["Mercury", "Venus", "Mars", "Pluto"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is called the 'Land of Fire and Ice'?", "opts": ["Norway", "Iceland", "Greenland", "Finland"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the standard length of a cricket pitch?", "opts": ["20 yards", "22 yards", "24 yards", "18 yards"], "a": 1 },
+    { "cat": "BIBLE", "q": "Which book in the Bible has no mention of God?", "opts": ["Esther", "Song of Solomon", "Ruth", "Ecclesiastes"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is famous for its leather work?", "opts": ["Kano", "Ibadan", "Lagos", "Enugu"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the atomic number of carbon?", "opts": ["4", "5", "6", "7"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which two countries share the longest border?", "opts": ["USA & Canada", "Russia & China", "Chile & Argentina", "India & China"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the 'Fosbury Flop' used?", "opts": ["Pole Vault", "Long Jump", "High Jump", "Triple Jump"], "a": 2 },
+    { "cat": "BIBLE", "q": "What was the name of Abraham's wife?", "opts": ["Hagar", "Sarah", "Rebekah", "Leah"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Mercury Prize is given for what kind of achievement?", "opts": ["Literature", "Music", "Film", "Science"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Nigeria's first republic was established in what year?", "opts": ["1960", "1963", "1966", "1970"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the largest species of shark?", "opts": ["Great White", "Tiger", "Whale", "Hammerhead"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is known as the 'Roof of the World'?", "opts": ["Nepal", "Tibet", "Mongolia", "Bhutan"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the diameter of a basketball hoop in inches?", "opts": ["16", "18", "20", "22"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the son of David and Bathsheba who became king?", "opts": ["Solomon", "Absalom", "Adonijah", "Rehoboam"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which of these is a Nigerian currency subunit?", "opts": ["Cents", "Pence", "Kobo", "Shillings"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for iron?", "opts": ["Fe", "Ir", "In", "F"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The Panama Canal connects which two oceans?", "opts": ["Atlantic & Pacific", "Indian & Pacific", "Atlantic & Indian", "Arctic & Atlantic"], "a": 0 },
+    { "cat": "SPORT", "q": "How many holes are in a standard round of golf?", "opts": ["9", "18", "27", "36"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the shortest book in the New Testament?", "opts": ["Philemon", "Jude", "Obadiah", "2 John"], "a": 3 },
+    { "cat": "AWARDS", "q": "The Sundance Film Festival focuses on what type of film?", "opts": ["Horror", "Documentary", "Independent", "Animation"], "a": 2 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is famous for its calabash carving?", "opts": ["Oyo", "Ife", "Bida", "Ilorin"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the main component of the Sun?", "opts": ["Helium", "Hydrogen", "Nitrogen", "Oxygen"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest coffee producer?", "opts": ["Brazil", "Colombia", "Vietnam", "Ethiopia"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport do you have a 'bullseye'?", "opts": ["Archery", "Darts", "Shooting", "Both a and b"], "a": 3 },
+    { "cat": "BIBLE", "q": "Who was the high priest at the time of Jesus?", "opts": ["Annas", "Caiaphas", "Zacharias", "Nicodemus"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian food is made from cassava?", "opts": ["Pounded yam", "Amala", "Garri", "Fufu"], "a": 2 },
+    { "cat": "SCIENCE", "q": "What is the unit of electrical resistance?", "opts": ["Volt", "Ohm", "Ampere", "Watt"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The headquarters of the African Union is in which city?", "opts": ["Nairobi", "Addis Ababa", "Cairo", "Johannesburg"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the maximum break in snooker?", "opts": ["147", "155", "140", "145"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the father of John the Baptist?", "opts": ["Zacharias", "Elisabeth", "Joseph", "Mary"], "a": 0 },
+    { "cat": "AWARDS", "q": "The James Beard Awards celebrate achievements in what field?", "opts": ["Food", "Literature", "Music", "Architecture"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Agbogunshi market?", "opts": ["Lagos", "Kano", "Oyo", "Abia"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for potassium?", "opts": ["K", "P", "Po", "Pt"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the leading producer of oil?", "opts": ["Saudi Arabia", "USA", "Russia", "Canada"], "a": 1 },
+    { "cat": "SPORT", "q": "How many players in a rugby union team?", "opts": ["13", "14", "15", "16"], "a": 2 },
+    { "cat": "BIBLE", "q": "Which prophet was taken up to heaven in a chariot of fire?", "opts": ["Elijah", "Elisha", "Isaiah", "Jeremiah"], "a": 0 },
+    { "cat": "NIGERIA", "q": "What does the black shield represent in Nigeria's coat of arms?", "opts": ["Fertility", "Strength", "Unity", "Peace"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for methane?", "opts": ["CH4", "CO2", "C2H6", "CH3"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest diamond producer?", "opts": ["Botswana", "Russia", "DRC", "Australia"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the standard weight of a tennis ball?", "opts": ["~56g", "~60g", "~65g", "~50g"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the first woman created?", "opts": ["Eve", "Sarah", "Mary", "Ruth"], "a": 0 },
+    { "cat": "AWARDS", "q": "The National Book Awards are for which country?", "opts": ["UK", "USA", "Canada", "Australia"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known for its ancient bronze works?", "opts": ["Benin", "Ife", "Nok", "Oyo"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the most common element in the human body?", "opts": ["Carbon", "Hydrogen", "Oxygen", "Nitrogen"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the largest economy in the world?", "opts": ["China", "USA", "India", "Japan"], "a": 1 },
+    { "cat": "SPORT", "q": "In which sport is the 'Butterfly' stroke used?", "opts": ["Swimming", "Boxing", "Wrestling", "Gymnastics"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which king of Judah was a child when he began to reign?", "opts": ["Josiah", "Joash", "Jehoiachin", "Jotham"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is called the 'Food Basket of the Nation'?", "opts": ["Benue", "Plateau", "Nasarawa", "Kaduna"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for nitrogen?", "opts": ["N", "Ni", "No", "Na"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is divided into states called 'emirates'?", "opts": ["Saudi Arabia", "UAE", "Qatar", "Kuwait"], "a": 1 },
+    { "cat": "SPORT", "q": "How long is an NBA quarter?", "opts": ["10 mins", "12 mins", "15 mins", "8 mins"], "a": 1 },
+    { "cat": "BIBLE", "q": "What was the name of Moses' brother?", "opts": ["Aaron", "Miriam", "Joshua", "Caleb"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Cannes Film Festival awards which prize?", "opts": ["Palme d'Or", "Golden Bear", "Golden Lion", "Oscar"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian writer wrote 'Things Fall Apart'?", "opts": ["Wole Soyinka", "Chinua Achebe", "Ben Okri", "Chimamanda Adichie"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the pH of pure water?", "opts": ["5", "6", "7", "8"], "a": 2 },
+    { "cat": "WORLD AFFAIRS", "q": "The US state of Alaska was purchased from which country?", "opts": ["Russia", "Canada", "UK", "Spain"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport can you score a 'try'?", "opts": ["Soccer", "Rugby", "Basketball", "Baseball"], "a": 1 },
+    { "cat": "BIBLE", "q": "How many plagues afflicted Egypt in Exodus?", "opts": ["7", "10", "12", "14"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Zuma Rock?", "opts": ["Niger", "FCT", "Plateau", "Kwara"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for lead?", "opts": ["Pb", "Pl", "Ld", "Le"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the most islands?", "opts": ["Sweden", "Indonesia", "Philippines", "Japan"], "a": 0 },
+    { "cat": "SPORT", "q": "What is the maximum score in a single frame of bowling?", "opts": ["200", "250", "300", "350"], "a": 2 },
+    { "cat": "BIBLE", "q": "Who was the captain of David's army?", "opts": ["Joab", "Abishai", "Amasa", "Benaiah"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Goya Awards are Spain's equivalent to which awards?", "opts": ["Oscar", "Grammy", "Tony", "Emmy"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Nigeria's national pledge was written by who?", "opts": ["Prof. Olaoye", "Nnamdi Azikiwe", "Obafemi Awolowo", "Felicia Adebola"], "a": 3 },
+    { "cat": "SCIENCE", "q": "What is the largest bone in the human body?", "opts": ["Tibia", "Femur", "Humerus", "Pelvis"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the most densely populated?", "opts": ["Monaco", "Singapore", "Hong Kong", "India"], "a": 0 },
+    { "cat": "SPORT", "q": "In F1 racing, how many drivers are on a team?", "opts": ["1", "2", "3", "4"], "a": 1 },
+    { "cat": "BIBLE", "q": "What was the name of the first book of the Bible?", "opts": ["Genesis", "Exodus", "Leviticus", "Numbers"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Yankari Game Reserve?", "opts": ["Bauchi", "Gombe", "Taraba", "Adamawa"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for helium?", "opts": ["He", "H", "Ha", "Hn"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the leading producer of cocoa?", "opts": ["Ghana", "Nigeria", "Ivory Coast", "Brazil"], "a": 2 },
+    { "cat": "SPORT", "q": "In which sport do you use a 'mallet'?", "opts": ["Croquet", "Golf", "Hockey", "Polo"], "a": 3 },
+    { "cat": "BIBLE", "q": "Who was the father of the twelve tribes of Israel?", "opts": ["Abraham", "Isaac", "Jacob", "Joseph"], "a": 2 },
+    { "cat": "AWARDS", "q": "The Grammy Award statuette is also known as what?", "opts": ["Grammy", "Gramophone", "Record", "Disc"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian musician is known as 'Lionel Messi of music'?", "opts": ["Davido", "Wizkid", "Fela", "Don Jazzy"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the atomic number of iron?", "opts": ["24", "26", "28", "30"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "The Berlin Wall fell in which year?", "opts": ["1987", "1989", "1991", "1993"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the weight of a standard cricket ball?", "opts": ["~140g", "~160g", "~180g", "~200g"], "a": 1 },
+    { "cat": "BIBLE", "q": "Which disciple was known as the 'Beloved Disciple'?", "opts": ["Peter", "John", "James", "Andrew"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian food is made from yam?", "opts": ["Amala", "Pounded yam", "Eba", "Fufu"], "a": 1 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for zinc?", "opts": ["Zn", "Zi", "Z", "Zc"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the highest life expectancy?", "opts": ["Japan", "Switzerland", "Singapore", "Australia"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the term 'stale' used?", "opts": ["Chess", "Soccer", "Cricket", "Golf"], "a": 0 },
+    { "cat": "BIBLE", "q": "What is the first miracle of Jesus recorded in the Bible?", "opts": ["Healing the blind", "Turning water to wine", "Walking on water", "Feeding the 5000"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Booker Prize is awarded for which genre?", "opts": ["Science Fiction", "Historical Fiction", "Fiction", "Non-fiction"], "a": 2 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Olumo Rock?", "opts": ["Ogun", "Oyo", "Lagos", "Osun"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the speed of sound approximately?", "opts": ["300 m/s", "343 m/s", "400 m/s", "500 m/s"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is known as the 'Pearl of Africa'?", "opts": ["Kenya", "Uganda", "Tanzania", "Rwanda"], "a": 1 },
+    { "cat": "SPORT", "q": "In horse racing, what is the distance of a 'furlong'?", "opts": ["201m", "202m", "203m", "204m"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the king of Babylon during the exile?", "opts": ["Nebuchadnezzar", "Belshazzar", "Cyrus", "Darius"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is the smallest by area?", "opts": ["Lagos", "Oyo", "Kano", "Abia"], "a": 0 }
+  ],
+  hard: [
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for copper?", "opts": ["Cu", "Co", "Cp", "Cr"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The River Nile has its source in which lake?", "opts": ["Victoria", "Albert", "Edward", "Tana"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport do you use 'chop' strokes?", "opts": ["Tennis", "Table Tennis", "Badminton", "Squash"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the last word in the Bible?", "opts": ["Amen", "Grace", "Glory", "God"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Hugo Awards are for which genre?", "opts": ["Science Fiction", "Romance", "Horror", "Mystery"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known for its dye pits?", "opts": ["Kano", "Ibadan", "Lagos", "Abeokuta"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the largest planet in our solar system?", "opts": ["Saturn", "Jupiter", "Neptune", "Uranus"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the largest Muslim population?", "opts": ["Indonesia", "Pakistan", "India", "Bangladesh"], "a": 0 },
+    { "cat": "SPORT", "q": "In pool, how many balls are used in a standard game of 8-ball?", "opts": ["15", "16", "14", "18"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the first king to reign in Israel?", "opts": ["Saul", "David", "Solomon", "Ishbosheth"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known as the 'Sunshine State'?", "opts": ["Ondo", "Ekiti", "Osun", "Oyo"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for ammonia?", "opts": ["NH3", "NO2", "N2H4", "NH4"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The city of Machu Picchu is located in which country?", "opts": ["Brazil", "Peru", "Colombia", "Chile"], "a": 1 },
+    { "cat": "SPORT", "q": "What is the maximum weight for a featherweight boxer?", "opts": ["125 lbs", "126 lbs", "130 lbs", "135 lbs"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which prophet wrote about a valley of dry bones?", "opts": ["Isaiah", "Jeremiah", "Ezekiel", "Daniel"], "a": 2 },
+    { "cat": "AWARDS", "q": "The Edgar Awards are for what genre?", "opts": ["Mystery", "Horror", "Romance", "Adventure"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Abuja Carnival?", "opts": ["FCT", "Niger", "Kaduna", "Plateau"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the most abundant element in the universe?", "opts": ["Helium", "Hydrogen", "Oxygen", "Carbon"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest in South America?", "opts": ["Argentina", "Brazil", "Colombia", "Peru"], "a": 1 },
+    { "cat": "SPORT", "q": "In which sport is the 'Catherine wheel' move performed?", "opts": ["Gymnastics", "Figure skating", "Diving", "Wrestling"], "a": 1 },
+    { "cat": "BIBLE", "q": "What was the name of the giant whom David killed?", "opts": ["Goliath", "Gog", "Magog", "Og"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian festival is celebrated by the Yoruba?", "opts": ["Eyo", "Argungu", "Mmanwu", "Osun-Osogbo"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for calcium?", "opts": ["Ca", "C", "Cl", "Co"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which city is the capital of Brazil?", "opts": ["Rio de Janeiro", "São Paulo", "Brasília", "Salvador"], "a": 2 },
+    { "cat": "SPORT", "q": "In which sport is the 'shuttlecock' used?", "opts": ["Tennis", "Badminton", "Squash", "Table Tennis"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the sister of Moses?", "opts": ["Miriam", "Rachel", "Leah", "Zipporah"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Olivier Awards are named after which actor?", "opts": ["Laurence Olivier", "Vivien Leigh", "John Gielgud", "Ralph Richardson"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known as the 'Cradle of Yoruba civilization'?", "opts": ["Ife", "Oyo", "Ibadan", "Abeokuta"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the smallest bone in the human body?", "opts": ["Stapes", "Incus", "Malleus", "Cochlea"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest exporter of natural gas?", "opts": ["Russia", "Qatar", "USA", "Norway"], "a": 0 },
+    { "cat": "SPORT", "q": "What is the length of a standard tennis court?", "opts": ["78 feet", "80 feet", "82 feet", "84 feet"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which book in the Bible contains the story of Samson?", "opts": ["Judges", "Ruth", "Chronicles", "Samuel"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Ogbunike Caves?", "opts": ["Anambra", "Enugu", "Imo", "Abia"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for uranium?", "opts": ["Ur", "U", "Un", "Um"], "a": 1 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the most UNESCO World Heritage Sites?", "opts": ["Italy", "China", "Spain", "France"], "a": 0 },
+    { "cat": "SPORT", "q": "In baseball, how many strikes make an out?", "opts": ["2", "3", "4", "5"], "a": 1 },
+    { "cat": "BIBLE", "q": "Who was the first apostle to recognize Jesus as the Messiah?", "opts": ["Peter", "Andrew", "John", "Philip"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Anisfield-Wolf Book Award focuses on which theme?", "opts": ["Race", "Science", "History", "Fiction"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is called the 'Jewel of the North'?", "opts": ["Kaduna", "Kano", "Sokoto", "Katsina"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for chlorine?", "opts": ["Cl", "Ch", "Cr", "Co"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The country of Taiwan is officially known as what?", "opts": ["Republic of China", "People's Republic of China", "Chinese Taipei", "Formosa"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the term 'Grand Slam' originally used?", "opts": ["Tennis", "Golf", "Baseball", "Cricket"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the mother of King Solomon?", "opts": ["Bathsheba", "Abigail", "Ruth", "Naomi"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known for its glass beads?", "opts": ["Bida", "Lokoja", "Ilorin", "Kano"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for sulfuric acid?", "opts": ["H2SO4", "H2SO3", "HSO4", "H2S"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest gold producer?", "opts": ["China", "Australia", "Russia", "South Africa"], "a": 0 },
+    { "cat": "SPORT", "q": "What is the standard distance for a 5k race?", "opts": ["3 miles", "3.1 miles", "3.5 miles", "4 miles"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the first word of the Bible?", "opts": ["In", "The", "Beginning", "God"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Polaris Music Prize is awarded in which country?", "opts": ["USA", "Canada", "UK", "Australia"], "a": 1 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Kainji Lake?", "opts": ["Niger", "Kwara", "Kebbi", "Sokoto"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the atomic number of uranium?", "opts": ["92", "93", "94", "95"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The city of Petra is located in which country?", "opts": ["Jordan", "Egypt", "Syria", "Israel"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the 'chop' a common shot?", "opts": ["Table Tennis", "Tennis", "Badminton", "Squash"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the son of Jacob and Rachel?", "opts": ["Joseph", "Benjamin", "Reuben", "Simeon"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known for its ancient walls?", "opts": ["Kano", "Benin", "Ibadan", "Oyo"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for cobalt?", "opts": ["Co", "Cb", "Cn", "Co"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the highest altitude capital?", "opts": ["Bolivia", "Peru", "Ecuador", "Colombia"], "a": 0 },
+    { "cat": "SPORT", "q": "In F1, what is the maximum number of engines allowed per season?", "opts": ["3", "4", "5", "6"], "a": 1 },
+    { "cat": "BIBLE", "q": "Which king restored the temple in Jerusalem?", "opts": ["Josiah", "Hezekiah", "Joash", "Solomon"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Stella Prize is for what genre in Australia?", "opts": ["Fiction", "Non-fiction", "Poetry", "Young Adult"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Ogbomoso town?", "opts": ["Oyo", "Osun", "Ogun", "Kwara"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for barium?", "opts": ["Ba", "Br", "B", "Be"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest exporter of bauxite?", "opts": ["Australia", "China", "Brazil", "Guinea"], "a": 0 },
+    { "cat": "SPORT", "q": "In rugby, how many points is a conversion worth?", "opts": ["1", "2", "3", "4"], "a": 1 },
+    { "cat": "BIBLE", "q": "What is the first commandment given to Moses?", "opts": ["No other gods", "No graven images", "Do not kill", "Honor your parents"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Argungu Fishing Festival?", "opts": ["Kebbi", "Sokoto", "Kano", "Katsina"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for nitric acid?", "opts": ["HNO3", "HNO2", "HNO4", "NH3"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The Trans-Siberian Railway connects which two cities?", "opts": ["Moscow & Vladivostok", "Moscow & Beijing", "St. Petersburg & Harbin", "Moscow & Irkutsk"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the term 'hook' used?", "opts": ["Bowling", "Cricket", "Boxing", "All of the above"], "a": 3 },
+    { "cat": "BIBLE", "q": "Who was the wife of Isaac?", "opts": ["Rebekah", "Rachel", "Leah", "Sarah"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Costa Book Awards are for which country?", "opts": ["UK", "USA", "Canada", "Australia"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known as the 'Gateway to the North'?", "opts": ["Kwara", "Niger", "Kogi", "Benue"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for lithium?", "opts": ["Li", "L", "Lt", "Ln"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the highest number of time zones?", "opts": ["Russia", "USA", "France", "UK"], "a": 2 },
+    { "cat": "SPORT", "q": "In boxing, how many minutes is a round?", "opts": ["2", "3", "4", "5"], "a": 1 },
+    { "cat": "BIBLE", "q": "What was the name of the prophet who anointed David?", "opts": ["Samuel", "Nathan", "Elijah", "Elisha"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian city is known for its pottery?", "opts": ["Bida", "Ilorin", "Lokoja", "Kano"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for glucose?", "opts": ["C6H12O6", "C6H10O6", "C5H12O6", "C6H12O5"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest producer of rice?", "opts": ["China", "India", "Vietnam", "Thailand"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the 'scrum' a key element?", "opts": ["Rugby", "Soccer", "Basketball", "American Football"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Christy Awards are for which genre?", "opts": ["Inspirational", "Horror", "Mystery", "Romance"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Idanre Hills?", "opts": ["Ondo", "Oyo", "Osun", "Ekiti"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for carbon?", "opts": ["C", "Ca", "Co", "Cr"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest in the Southern Hemisphere?", "opts": ["Australia", "Brazil", "Argentina", "South Africa"], "a": 0 },
+    { "cat": "SPORT", "q": "What is the standard diameter of a basketball hoop?", "opts": ["18 inches", "19 inches", "20 inches", "21 inches"], "a": 0 },
+    { "cat": "BIBLE", "q": "Which book of the Bible contains the Beatitudes?", "opts": ["Matthew", "Mark", "Luke", "John"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known as the 'Cradle of Western Education'?", "opts": ["Oyo", "Lagos", "Ogun", "Osun"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for hydrochloric acid?", "opts": ["HCl", "H2Cl", "HClO", "ClH"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "The city of Timbuktu is located in which country?", "opts": ["Mali", "Niger", "Burkina Faso", "Senegal"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the 'fosbury flop' used?", "opts": ["High Jump", "Pole Vault", "Long Jump", "Triple Jump"], "a": 0 },
+    { "cat": "BIBLE", "q": "Who was the first person to be raised from the dead by Jesus?", "opts": ["Lazarus", "Jairus' daughter", "Widow's son", "Tabitha"], "a": 1 },
+    { "cat": "AWARDS", "q": "The Locus Awards are for which genre?", "opts": ["Science Fiction", "Romance", "Horror", "Mystery"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Aso Rock?", "opts": ["FCT", "Niger", "Kaduna", "Plateau"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical symbol for manganese?", "opts": ["Mn", "Mg", "Mo", "Ma"], "a": 0 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country is the largest producer of wheat?", "opts": ["China", "India", "Russia", "USA"], "a": 0 },
+    { "cat": "SPORT", "q": "In pool, how many balls are in a standard set?", "opts": ["15", "16", "14", "18"], "a": 0 },
+    { "cat": "BIBLE", "q": "What was the name of the mountain where Noah's ark rested?", "opts": ["Ararat", "Sinai", "Zion", "Carmel"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Erin Ijesha Waterfalls?", "opts": ["Osun", "Oyo", "Ondo", "Ekiti"], "a": 0 },
+    { "cat": "SCIENCE", "q": "What is the chemical formula for acetic acid?", "opts": ["CH3COOH", "C2H4O2", "CH3CO2H", "All of the above"], "a": 3 },
+    { "cat": "WORLD AFFAIRS", "q": "Which country has the largest airport by area?", "opts": ["USA", "Saudi Arabia", "China", "Qatar"], "a": 1 },
+    { "cat": "SPORT", "q": "In which sport is the 'knuckleball' used?", "opts": ["Baseball", "Cricket", "Soccer", "All of the above"], "a": 3 },
+    { "cat": "BIBLE", "q": "Who was the first woman mentioned in the Bible?", "opts": ["Eve", "Sarah", "Hagar", "Rachel"], "a": 0 },
+    { "cat": "AWARDS", "q": "The Nebula Awards are for which genre?", "opts": ["Science Fiction", "Romance", "Horror", "Mystery"], "a": 0 },
+    { "cat": "NIGERIA", "q": "Which Nigerian state is known for the Old Oyo Empire?", "opts": ["Oyo", "Osun", "Ogun", "Kwara"], "a": 0 },
+    { "cat": "SPORT", "q": "In which sport is the 'cannonball' used?", "opts": ["Swimming", "Diving", "Water Polo", "All of the above"], "a": 1 }
+  ]
+};
+
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let quiz = [];
+let level = 0;
+let guaranteed = 0;
+let lifelines = { fifty: true, audience: true, phone: true };
+let removedOpts = [];
+let questionTimer = null;
+let cachedVoices = [];
+
+function money(n) { return "\u20A6" + n.toLocaleString(); }
+
+/* ---------- Voice / narration ---------- */
+
+if ('speechSynthesis' in window) {
+  cachedVoices = window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => {
+    cachedVoices = window.speechSynthesis.getVoices();
+  };
+}
+
+function pickHostVoice() {
+  if (!cachedVoices || cachedVoices.length === 0) {
+    cachedVoices = window.speechSynthesis.getVoices();
+  }
+  if (!cachedVoices || cachedVoices.length === 0) return null;
+  return (
+    cachedVoices.find(v => /en-NG/i.test(v.lang)) ||
+    cachedVoices.find(v => /en-GB/i.test(v.lang) && /male/i.test(v.name)) ||
+    cachedVoices.find(v => /en-GB/i.test(v.lang)) ||
+    cachedVoices.find(v => /en-US/i.test(v.lang) && /male/i.test(v.name)) ||
+    cachedVoices.find(v => /^en/i.test(v.lang)) ||
+    cachedVoices[0]
+  );
+}
+
+function speak(text, rate, volume) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = rate || 0.92;
+  utter.pitch = 0.95;
+  utter.volume = volume !== undefined ? volume : 1;
+  const v = pickHostVoice();
+  if (v) utter.voice = v;
+  window.speechSynthesis.speak(utter);
+}
+
+function announceQuestion(item) {
+  const letters = ["A", "B", "C", "D"];
+  let text = "For " + money(LADDER[level]) + ". Category: " + item.cat + ". " + item.q + " ... ";
+  item.opts.forEach((opt, idx) => {
+    text += letters[idx] + ": " + opt + ". ";
+  });
+  speak(text);
+}
+
+function announceLifelines() {
+  const available = [];
+  if (lifelines.fifty) available.push("Fifty Fifty");
+  if (lifelines.audience) available.push("Ask the Audience");
+  if (lifelines.phone) available.push("Phone a Friend");
+  let text;
+  if (available.length === 0) {
+    text = "You have no lifelines remaining.";
+  } else if (available.length === 1) {
+    text = "You still have one lifeline available: " + available[0] + ".";
+  } else {
+    text = "Lifelines still available: " + available.join(", ") + ".";
+  }
+  speak(text);
+}
+
+function stopNarration() {
+  if (questionTimer) {
+    clearTimeout(questionTimer);
+    questionTimer = null;
+  }
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
+/* ---------- Sound effects ---------- */
+
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+// Volume grows gently as the levels get higher (0.18 -> 0.65)
+function levelVolume() {
+  const t = level / (LADDER.length - 1);
+  return 0.18 + t * 0.47;
+}
+
+function playTone(freq, duration, type, startTime, gainValue) {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.value = freq;
+  const t0 = ctx.currentTime + startTime;
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(gainValue, t0 + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.05);
+}
+
+// A gentle rising three-note chime, louder the further you've climbed
+function playCorrectChime() {
+  const vol = levelVolume();
+  playTone(523.25, 0.22, "sine", 0.00, vol);
+  playTone(659.25, 0.22, "sine", 0.16, vol);
+  playTone(784.0, 0.35, "sine", 0.32, vol);
+}
+
+// A soft descending buzz for a wrong answer
+function playWrongBuzz() {
+  const vol = levelVolume() * 0.8;
+  playTone(220, 0.22, "triangle", 0.0, vol);
+  playTone(150, 0.4, "triangle", 0.18, vol);
+}
+
+function buildQuiz() {
+  const easy5 = shuffle(BANK.easy).slice(0, 5);
+  const med5 = shuffle(BANK.medium).slice(0, 5);
+  const hard5 = shuffle(BANK.hard).slice(0, 5);
+  quiz = easy5.concat(med5, hard5);
+}
+
+function startGame() {
+  buildQuiz();
+  level = 0;
+  guaranteed = 0;
+  lifelines = { fifty: true, audience: true, phone: true };
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("endScreen").style.display = "none";
+  document.getElementById("gameScreen").style.display = "block";
+  document.getElementById("btn5050").disabled = false;
+  document.getElementById("btnAudience").disabled = false;
+  document.getElementById("btnPhone").disabled = false;
+  renderLadder();
+  renderQuestion();
+}
+
+function renderLadder() {
+  const list = document.getElementById("ladderList");
+  list.innerHTML = "";
+  for (let i = LADDER.length - 1; i >= 0; i--) {
+    const div = document.createElement("div");
+    let cls = "rung";
+    if (SAFE_HAVENS.includes(i)) cls += " safe";
+    if (i === level) cls += " active";
+    if (i < level) cls += " done";
+    div.className = cls;
+    div.innerHTML = "<span>" + (i + 1) + "</span><span>" + money(LADDER[i]) + "</span>";
+    list.appendChild(div);
+  }
+}
+
+function renderQuestion() {
+  removedOpts = [];
+  document.getElementById("hintBox").style.display = "none";
+  document.getElementById("hintBox").innerHTML = "";
+  const item = quiz[level];
+  document.getElementById("catTag").textContent = item.cat;
+  document.getElementById("questionText").textContent = "Q" + (level + 1) + ": " + item.q;
+  document.getElementById("guaranteedAmt").textContent = money(guaranteed);
+  const box = document.getElementById("optionsBox");
+  box.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  item.opts.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    btn.id = "opt" + idx;
+    btn.innerHTML = '<span class="opt-letter">' + letters[idx] + '</span>' + opt;
+    btn.onclick = () => selectAnswer(idx);
+    box.appendChild(btn);
+  });
+  renderLadder();
+
+  stopNarration();
+  announceQuestion(item);
+  questionTimer = setTimeout(announceLifelines, 10000);
+}
+
+function selectAnswer(idx) {
+  stopNarration();
+  const item = quiz[level];
+  const opts = document.querySelectorAll(".opt");
+  opts.forEach(o => o.disabled = true);
+  document.querySelectorAll(".life-btn").forEach(b => b.disabled = true);
+
+  if (idx === item.a) {
+    document.getElementById("opt" + idx).classList.add("correct");
+    playCorrectChime();
+    speak("Correct!", 1, Math.min(1, levelVolume() + 0.35));
+    setTimeout(() => {
+      if (SAFE_HAVENS.includes(level)) guaranteed = LADDER[level];
+      if (level === LADDER.length - 1) {
+        endGame(true, LADDER[level]);
+      } else {
+        level++;
+        reEnableLifelines();
+        renderQuestion();
+      }
+    }, 1100);
+  } else {
+    document.getElementById("opt" + idx).classList.add("wrong");
+    document.getElementById("opt" + item.a).classList.add("correct");
+    playWrongBuzz();
+    speak("Sorry! You picked the wrong answer!", 1, Math.min(1, levelVolume() + 0.35));
+    setTimeout(() => endGame(false, guaranteed), 1400);
+  }
+}
+
+function reEnableLifelines() {
+  document.getElementById("btn5050").disabled = !lifelines.fifty;
+  document.getElementById("btnAudience").disabled = !lifelines.audience;
+  document.getElementById("btnPhone").disabled = !lifelines.phone;
+}
+
+function walkAway() {
+  stopNarration();
+  const bankedAmount = level === 0 ? 0 : LADDER[level - 1];
+  endGame(false, Math.max(bankedAmount, guaranteed), true);
+}
+
+function useFiftyFifty() {
+  if (!lifelines.fifty) return;
+  lifelines.fifty = false;
+  document.getElementById("btn5050").disabled = true;
+  const item = quiz[level];
+  const wrongIdx = [0,1,2,3].filter(i => i !== item.a);
+  const toRemove = shuffle(wrongIdx).slice(0, 2);
+  toRemove.forEach(i => {
+    const btn = document.getElementById("opt" + i);
+    btn.disabled = true;
+    btn.style.opacity = "0.25";
+  });
+}
+
+function useAudience() {
+  if (!lifelines.audience) return;
+  lifelines.audience = false;
+  document.getElementById("btnAudience").disabled = true;
+  const item = quiz[level];
+  let percents = [0,0,0,0];
+  let remaining = 100;
+  const correctShare = 45 + Math.floor(Math.random() * 30);
+  percents[item.a] = correctShare;
+  remaining -= correctShare;
+  const others = [0,1,2,3].filter(i => i !== item.a && document.getElementById("opt"+i).style.opacity !== "0.25");
+  others.forEach((i, idx) => {
+    const share = idx === others.length - 1 ? remaining : Math.floor(Math.random() * remaining);
+    percents[i] = share;
+    remaining -= share;
+  });
+  const hintBox = document.getElementById("hintBox");
+  hintBox.style.display = "block";
+  let html = "<div style='margin-bottom:6px;font-weight:700;'>Audience poll results:</div><div class='audience-bars'>";
+  ["A","B","C","D"].forEach((l, i) => {
+    html += "<div class='abar-col'><div class='abar' style='height:" + (percents[i] * 0.8) + "px'></div><div class='abar-label'>" + l + " " + percents[i] + "%</div></div>";
+  });
+  html += "</div>";
+  hintBox.innerHTML = html;
+}
+
+function usePhone() {
+  if (!lifelines.phone) return;
+  lifelines.phone = false;
+  document.getElementById("btnPhone").disabled = true;
+  const item = quiz[level];
+  const confident = Math.random() < 0.75;
+  const hintBox = document.getElementById("hintBox");
+  hintBox.style.display = "block";
+  const letters = ["A","B","C","D"];
+  if (confident) {
+    hintBox.textContent = "Your friend says: \"I'm fairly sure it's " + letters[item.a] + " — " + item.opts[item.a] + ".\"";
+  } else {
+    const wrongOnes = [0,1,2,3].filter(i => i !== item.a);
+    const guess = wrongOnes[Math.floor(Math.random() * wrongOnes.length)];
+    hintBox.textContent = "Your friend says: \"Hmm, not 100% sure, but maybe " + letters[guess] + "? Don't quote me on that though.\"";
+  }
+}
+
+function endGame(won, amount, walked) {
+  stopNarration();
+  document.getElementById("gameScreen").style.display = "none";
+  document.getElementById("endScreen").style.display = "block";
+  const title = document.getElementById("endTitle");
+  const msg = document.getElementById("endMsg");
+  document.getElementById("endAmount").textContent = money(amount);
+  if (won) {
+    title.textContent = "You are a Naija Millionaire!";
+    msg.textContent = "You answered all 15 questions correctly. Congratulations!";
+  } else if (walked) {
+    title.textContent = "You walked away";
+    msg.textContent = "Smart or safe — you banked your winnings before risking it all.";
+  } else {
+    title.textContent = "Game over";
+    msg.textContent = "That one got you. Here's what you're walking away with.";
+  }
+}
+</script>
+</body>
+</html>
